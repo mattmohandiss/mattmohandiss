@@ -25,9 +25,22 @@ import '../home.css';
     <Gallery />
     <footer id="contact" aria-label="Contact and résumé">
       <div class="trail" aria-hidden="true">
-        <span class="ridge">{String.raw`   /\  _                 _  /\
-__/  \/ \_______________/ \/  \__`}</span>
-        <span class="hiker">o<br/><b>[</b>{'|\\'}<br/><span class="boots"></span></span>
+        <span class="city">{`    __
+ __|:`}<span class="window">:</span>{`|_
+|::|::|:|
+|[]|::|_|_`}</span>
+        <span class="path">
+          <span class="hiker">
+            <span class="pack">o<br/><b>[</b>{'|\\'}</span>
+            <span class="boots">
+              <span class="stride">{['/\\', '/|', '|', '|\\'].map(pose => <span>{pose}</span>)}</span>
+            </span>
+          </span>
+        </span>
+        <span class="ridge"><span class="bird">v</span><span class="tent">{String.raw`  /\
+_/_|\_`}</span>{String.raw`          /\
+       /\/  \
+      /      \_`}</span>
       </div>
       <div class="social">
         <a href={`mailto:${email}`}><Icon name="mail"/> Email</a>

@@ -46,32 +46,56 @@
   position:relative;
   display:flex;
   align-items:end;
-  gap:14px;
   margin-bottom:26px;
   font: 13px/1 var(--mono);
   color:var(--accent);
 }
-.trail::before,.trail::after { content:""; flex:1; height:1px; background:var(--rule) }
-.ridge { white-space:pre; opacity:.85 }
+.trail::before,.trail::after { content:""; flex:1; height:1px; background:var(--rule); margin-inline:12px }
+.city,.ridge { position:relative; white-space:pre; opacity:.85 }
+.window { animation:light 17s steps(1) infinite }
+.tent { position:absolute; bottom:0; left:0; color:var(--rust); font-weight:bold }
+.bird { position:absolute; left:0; top:-1em; animation:glide 14s linear infinite }
+.path {
+  /* Each half-trip is 12 steps on the trail and three beats at rest. */
+  --beat:.66s;
+  --trip:calc(30 * var(--beat));
+  width:19ch;
+  max-width:calc(100% - 25ch);
+  border-bottom:1px solid currentColor;
+}
 .hiker {
-  position:absolute;
-  bottom:0;
-  left:50%;
-  width:3ch;
+  display:block;
+  padding-inline:1ch;
   text-align:center;
   line-height:.83;
   font-weight:bold;
-  translate:-50% 0;
+  transform-origin:2.5ch center;
+  animation:hike var(--trip) linear infinite, turn var(--trip) steps(1) infinite,
+            step var(--beat) steps(1) infinite, rest var(--trip) steps(1) infinite;
 }
 .hiker b { color:var(--rust) }
-.boots::before { content:"/ \\" }
+.pack,.boots {
+  display:block;
+  width:3ch;
+}
+.pack { translate:0 var(--rest-lift,var(--lift,0)) }
+.boots { overflow-x:clip }
+.stride {
+  display:grid;
+  grid-template-columns:repeat(4,100%);
+  translate:var(--rest-frame,var(--frame,0)) 0;
+}
+.stride span { white-space:nowrap }
+.stride span:nth-child(2) { translate:-.35ch 0 }
+.stride span:nth-child(4) { translate:.35ch 0 }
+.stride span:nth-child(3) { translate:0 -.08em }
 .social { gap: clamp(14px, 3vw, 30px); justify-content: center; flex-wrap: wrap }
 .social a { font-size: .94rem; font-weight: 600 }
 @media(max-width: 900px) {
   .greeting { font-size: clamp(2.5rem, 11.4vw, 4rem) }
   .social a { font-size: .84rem; gap: 6px }
   #contact { padding-bottom: 32px }
-  .trail { font-size:11px; gap:8px }
+  .trail { font-size:11px }
 }
 @media(max-width:680px) {
   .about { display:flow-root }
@@ -85,9 +109,9 @@
 }
 @media(max-width: 440px) {
   .social { display: grid; grid-template-columns: repeat(2, max-content); gap: 18px 36px }
+  .trail::before,.trail::after { display:none }
+  .trail { justify-content:center }
 }
-.hiker { animation:hike 12s linear infinite }
-.boots::before { animation:step .65s steps(1) infinite }
 @supports (animation-timeline: scroll()) {
   .hero h1>span {
     animation-name: part;
@@ -100,9 +124,24 @@
   .hero h1>span:last-child { --distance: 3.5vw }
 }
 @keyframes hike {
-  from { translate:calc(-50% - 6ch) 0; opacity:0 }
-  10%,90% { opacity:1 }
-  to { translate:calc(-50% + 6ch) 0; opacity:0 }
+  0%,90%,100% { translate:0 0 }
+  40%,50% { translate:calc(100% - 5ch) 0 }
 }
-@keyframes step { 50% { content:"|"; } }
+@keyframes turn { 0%,98%,100% { scale:1 1 } 48% { scale:-1 1 } }
+@keyframes step {
+  0%,100% { --frame:0%; --lift:0px }
+  30% { --frame:-100%; --lift:-.04em }
+  53% { --frame:-200%; --lift:-.09em }
+  70% { --frame:-300%; --lift:-.04em }
+}
+@keyframes rest {
+  0%,50%,100% { --rest-frame:initial; --rest-lift:initial }
+  40%,90% { --rest-frame:0%; --rest-lift:0px }
+}
+@keyframes light { 25%,72% { color:var(--rust) } 60%,85% { color:inherit } }
+@keyframes glide {
+  0%,12% { translate:0 0; opacity:0 }
+  18%,45% { opacity:1 }
+  52%,100% { translate:6ch -.5em; opacity:0 }
+}
 @keyframes part { to { translate: var(--distance) 0 } }
