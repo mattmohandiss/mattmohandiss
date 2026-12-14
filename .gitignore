@@ -1,0 +1,4 @@
+.serena/
+.astro/
+node_modules/
+dist/

@@ -1,0 +1,122 @@
+---
+import Icon from './Icon.astro';
+import Artwork from './Artwork.astro';
+import { projects } from './portfolio';
+---
+<section id="projects" aria-labelledby="gallery-title">
+  <h2 id="gallery-title">Selected projects</h2>
+  <div class="grid">
+    {projects.map(({id,title,intro,detail,url,image}) => <>
+      <button class="tile" id={id} aria-haspopup="dialog" aria-controls={`${id}-notes`}>
+        <span class="art" aria-hidden="true">
+          {image ? <img src={image} alt="" width="960" height="600"/> : <Artwork id={id}/>}
+        </span>
+          <span class="open"><Icon name="plus" size={16}/></span>
+        <span class="caption"><strong>{title}</strong>{intro}</span>
+      </button>
+      <dialog id={`${id}-notes`} aria-labelledby={`${id}-title`} closedby="any">
+        <form method="dialog"><button aria-label="Close project"><Icon name="plus" size={24}/></button></form>
+        <h2 id={`${id}-title`}>{title}</h2>
+        {image && <img src={image} loading="lazy" alt="A creek winding between trees and grazing deer in Hølm" width="960" height="600"/>}
+        <p>{detail}</p>
+        {url && <a href={url} target="_blank" rel="noopener" aria-label={`${title} on GitHub (opens in a new tab)`}>{title} on GitHub <Icon name="external" size={15}/></a>}
+      </dialog>
+    </>)}
+  </div>
+</section>
+<script>
+  for (const tile of document.querySelectorAll<HTMLButtonElement>('.tile')) {
+    const dialog = document.getElementById(tile.getAttribute('aria-controls')!) as HTMLDialogElement;
+    tile.onclick = () => dialog.showModal();
+  }
+</script>
+<style>
+  h2 { margin-bottom:24px }
+  #gallery-title { text-align:center; margin-bottom:32px }
+  .grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:24px }
+  .tile {
+    position:relative;
+    isolation:isolate;
+    display:flex;
+    flex-direction:column;
+    grid-column:span 4;
+    padding:0;
+    overflow:hidden;
+    scroll-margin:5rem;
+    border-radius:20px;
+    text-align:left;
+    color:var(--tile-ink);
+    background:var(--tile-paper);
+    font:450 1rem/1.45 'DM Sans Variable',sans-serif;
+  }
+  #holm { grid-column:span 7; --tile-ink:white; --tile-paper:#18392c }
+  #ottonic {
+    grid-column:span 5;
+    --tile-paper:#23496b;
+    --tile-ink:#f4faff;
+    background-image:linear-gradient(#fff1 1px,transparent 1px),linear-gradient(90deg,#fff1 1px,transparent 1px);
+    background-size:24px 24px;
+  }
+  #networks { --tile-paper:#f6dcca; --tile-ink:#532e20 }
+  #atlas { --tile-paper:#203c36; --tile-ink:#edf9df }
+  #tabs { --tile-paper:#e6dff3; --tile-ink:#3b294a }
+  #nix { --tile-paper:#d9e8ef; --tile-ink:#163952 }
+  #world { --tile-paper:#f4e9c9; --tile-ink:#323923 }
+  #games { --tile-paper:#dee6d4; --tile-ink:#263d33 }
+  .art { display:grid; place-items:center; width:100%; height:190px; padding:22px 18px 0 }
+  #ottonic .art { height:216px }
+  .art :global(svg) { width:100%; height:100%; min-height:0; overflow:visible }
+  #holm .art { position:absolute; inset:0; z-index:-1; padding:0; height:100% }
+  #holm .art::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent 25%,#061d16ed 100%) }
+  img { display:block; width:100%; height:auto }
+  #holm .art img { height:100%; object-fit:cover; min-height:0 }
+  .caption { display:block; padding:20px 26px 26px; margin-top:auto; text-wrap:pretty }
+  strong { display:block; font:500 2rem/1.08 'Newsreader Variable',Georgia,serif; letter-spacing:-.04em; margin-bottom:7px }
+  :is(#holm,#ottonic) strong { font-size:2.5rem }
+  .open,form button {
+    position:absolute;
+    right:16px;
+    top:16px;
+    width:30px;
+    height:30px;
+    border-radius:50%;
+    background:var(--tile-paper,var(--tint));
+    border:1px solid color-mix(in srgb,currentColor 22%,transparent);
+    display:grid;
+    place-items:center;
+  }
+  .tile:is(:hover,:focus-visible) .open { background:var(--tile-ink); color:var(--tile-paper) }
+  :global(html:has(dialog[open])) { overflow:hidden }
+  dialog { width:min(92%,550px); border:none; padding:clamp(24px,4vw,40px); border-radius:20px; color:var(--text); background:var(--paper) }
+  dialog::backdrop { background:#091610aa }
+  dialog h2 { padding-right:34px }
+  dialog img { margin-bottom:18px; border-radius:8px }
+  dialog a { display:inline-flex; align-items:center; gap:8px; margin-top:1.25rem }
+  form button { rotate:45deg; width:42px; height:42px }
+  @media(min-width:761px) and (max-width:980px) {
+    .tile:not(#holm,#ottonic) { grid-column:span 6 }
+  }
+  @media(max-width:760px) {
+    .grid { grid-template-columns:1fr; gap:20px }
+    #gallery-title { margin-bottom:22px }
+    .tile,#holm,#ottonic { grid-column:1 }
+    #holm { min-height:310px }
+    .art,#ottonic .art { height:180px }
+    .caption { padding:18px 22px 24px }
+    h2 { font-size:2.1rem }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    .art :global(svg),.art img { transition:transform .5s ease }
+    .tile:is(:hover,:focus-visible) .art :global(svg) { transform:translateY(-4px) scale(1.05) }
+    #holm:is(:hover,:focus-visible) img { transform:scale(1.08) }
+    #nix:is(:hover,:focus-visible) .art :global(svg) { transform:rotate(60deg) }
+    #games:is(:hover,:focus-visible) .art :global(svg) { transform:rotate(10deg) scale(1.06) }
+    #tabs .art :global(g) { transition:translate .4s ease }
+    #tabs:is(:hover,:focus-visible) .art :global(svg>g:first-child) { translate:-12px -6px }
+    #tabs:is(:hover,:focus-visible) .art :global(svg>g:last-child) { translate:12px 6px }
+    #networks:is(:hover,:focus-visible) .art :global(.signal) { animation:trace .7s ease-out }
+    @keyframes trace { from { stroke-dashoffset:340 } to { stroke-dashoffset:0 } }
+    dialog[open] { animation:arrive .2s ease-out }
+    @keyframes arrive { from { opacity:0; translate:0 12px } }
+  }
+</style>

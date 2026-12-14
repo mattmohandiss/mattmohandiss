@@ -1,0 +1,110 @@
+.panorama {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  text-align:center;
+  padding-block:clamp(58px, 6vw, 98px) clamp(162px, 18vw, 280px);
+}
+.greeting {
+  position:relative;
+  letter-spacing: -.055em;
+  font-weight: 480;
+  text-shadow:0 0 6px var(--paper);
+}
+.greeting::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-110% -10%;
+  background:radial-gradient(ellipse min(59vw, 39rem) 50% at center, var(--paper) 32%, transparent 100%);
+}
+.about {
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:clamp(24px, 3vw, 40px);
+  max-width:50rem;
+  padding-top:clamp(22px, 2.5vw, 40px);
+}
+.portrait { width:clamp(108px, 12vw, 144px); height:auto; border-radius:50% }
+.social, .social a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.hero h1>span { display: inline-block }
+.hero h1 span span { color: var(--rust) }
+.hero p {
+  font-size: clamp(1rem, 1.2vw, 1.09rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.hero .lead { color:var(--ink); font-size:clamp(1.1rem,1.5vw,1.32rem); line-height:1.4 }
+.hero p+p { margin-top: 12px }
+#projects { padding-block: clamp(38px, 4vw, 62px) }
+#contact { padding-bottom: 44px }
+.trail {
+  position:relative;
+  display:flex;
+  align-items:end;
+  gap:14px;
+  margin-bottom:26px;
+  font: 13px/1 var(--mono);
+  color:var(--accent);
+}
+.trail::before,.trail::after { content:""; flex:1; height:1px; background:var(--rule) }
+.ridge { white-space:pre; opacity:.85 }
+.hiker {
+  position:absolute;
+  bottom:0;
+  left:50%;
+  width:3ch;
+  text-align:center;
+  line-height:.83;
+  font-weight:bold;
+  translate:-50% 0;
+}
+.hiker b { color:var(--rust) }
+.boots::before { content:"/ \\" }
+.social { gap: clamp(14px, 3vw, 30px); justify-content: center; flex-wrap: wrap }
+.social a { font-size: .94rem; font-weight: 600 }
+@media(max-width: 900px) {
+  .greeting { font-size: clamp(2.5rem, 11.4vw, 4rem) }
+  .social a { font-size: .84rem; gap: 6px }
+  #contact { padding-bottom: 32px }
+  .trail { font-size:11px; gap:8px }
+}
+@media(max-width:680px) {
+  .about { display:flow-root }
+  .portrait {
+    float:left;
+    width:clamp(72px, 22vw, 106px);
+    margin:3px 16px 8px 0;
+    shape-outside:circle(50% at 50% 50%) border-box;
+    shape-margin:12px;
+  }
+}
+@media(max-width: 440px) {
+  .social { display: grid; grid-template-columns: repeat(2, max-content); gap: 18px 36px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hiker { animation:hike 12s linear infinite }
+  .boots::before { animation:step .65s steps(1) infinite }
+  @supports (animation-timeline: scroll()) {
+    .hero h1>span {
+      animation-name: part;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root);
+      animation-range: 0px 330px;
+    }
+    .hero h1>span:first-child { --distance: -3.5vw }
+    .hero h1>span:last-child { --distance: 3.5vw }
+  }
+}
+@keyframes hike {
+  from { translate:calc(-50% - 6ch) 0; opacity:0 }
+  10%,90% { opacity:1 }
+  to { translate:calc(-50% + 6ch) 0; opacity:0 }
+}
+@keyframes step { 50% { content:"|"; } }
+@keyframes part { to { translate: var(--distance) 0 } }

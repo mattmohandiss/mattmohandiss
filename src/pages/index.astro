@@ -1,0 +1,40 @@
+---
+import Layout from '../Layout.astro';
+import Icon from '../Icon.astro';
+import Gallery from '../Gallery.astro';
+import Smokies from '../Smokies.astro';
+import { email } from '../career';
+import '../home.css';
+---
+<Layout title="Matt Mohandiss — Software Engineer in Copenhagen" description="I build cloud infrastructure and developer tools, and study how AI systems generalize at the University of Copenhagen. Explore my work, research and personal projects.">
+  <section class="hero">
+    <div class="panorama">
+      <Smokies />
+      <h1 class="greeting"><span>Hey, I’m</span> <span>Matt<span>.</span></span></h1>
+    </div>
+    <div class="wrap about">
+      <img class="portrait" src="/matt.webp" width="144" height="144" alt="Matt Mohandiss" />
+      <div>
+        <p class="lead">I’m a software engineer pursuing a master’s in computer science at the University of Copenhagen.</p>
+        <p>I work on cloud infrastructure and backend systems. I’m particularly interested in machine learning and human–computer interaction.</p>
+        <p>Away from my computer, you’ll find me running, climbing, backpacking, or watching movies. Someday, I’d like to backpack through every US national park.</p>
+      </div>
+    </div>
+  </section>
+  <div class="wrap">
+    <Gallery />
+    <footer id="contact" aria-label="Contact and résumé">
+      <div class="trail" aria-hidden="true">
+        <span class="ridge">{String.raw`   /\  _                 _  /\
+__/  \/ \_______________/ \/  \__`}</span>
+        <span class="hiker">o<br/><b>[</b>{'|\\'}<br/><span class="boots"></span></span>
+      </div>
+      <div class="social">
+        <a href={`mailto:${email}`}><Icon name="mail"/> Email</a>
+        <a href="https://www.linkedin.com/in/mattmohandiss/" target="_blank" rel="noopener" aria-label="LinkedIn (opens in a new tab)"><Icon name="linkedin"/> LinkedIn</a>
+        <a href="https://github.com/mattmohandiss" target="_blank" rel="noopener" aria-label="GitHub (opens in a new tab)"><Icon name="github"/> GitHub</a>
+        <a href="/resume/" target="_blank" rel="noopener" aria-label="Résumé (opens in a new tab)"><Icon name="resume"/> Résumé</a>
+      </div>
+    </footer>
+  </div>
+</Layout>

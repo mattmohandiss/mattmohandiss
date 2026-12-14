@@ -1,0 +1,40 @@
+* { box-sizing: border-box }
+:root {
+  color-scheme: light;
+  --paper: #faf9f4;
+  --ink: #192f28;
+  --text: #34443f;
+  --muted: #59665f;
+  --accent: #205743;
+  --rule: #d7dcd3;
+  --rust: #ad502e;
+  --tint: #e9eee5;
+  --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+}
+@media screen {
+  :root {
+    color-scheme: light dark;
+    --paper: light-dark(#faf9f4,#121d19);
+    --ink: light-dark(#192f28,#edf2e8);
+    --text: light-dark(#34443f,#ccd7cc);
+    --muted: light-dark(#59665f,#a6b8ad);
+    --accent: light-dark(#205743,#a5d9bb);
+    --rule: light-dark(#d7dcd3,#34463c);
+    --rust: light-dark(#ad502e,#eda17c);
+    --tint: light-dark(#e9eee5,#21332c);
+  }
+}
+body { background:var(--paper); color:var(--text); font: 16px/1.6 'DM Sans Variable',sans-serif; margin:0 }
+.wrap { width:min(1080px,88%); margin-inline:auto }
+h1,h2,h3,p { margin:0 }
+h1,h2 { color:var(--ink); font: 450 2.45rem/1.1 'Newsreader Variable',Georgia,serif; letter-spacing:-.043em }
+h1 { font-size:clamp(3rem,6.1vw,5.45rem) }
+h3 { color:var(--ink); font-size:1.04rem; letter-spacing:-.02em; font-weight:650; line-height:1.4 }
+a,button { color:var(--accent); text-decoration:none; font-weight:550 }
+button { cursor:pointer; padding:0; border:none; background:none }
+a:hover,button:hover { color:var(--rust) }
+:focus-visible { outline:2px solid var(--rust); outline-offset:4px }
+@media print {
+  :root { color-scheme:light }
+  footer { display:none }
+}

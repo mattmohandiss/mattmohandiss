@@ -1,0 +1,27 @@
+---
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/newsreader';
+import './global.css';
+const { title, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content="https://mattmohandiss.com/share.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Matt Mohandiss, software engineer in Copenhagen, above an ASCII sunset in the Smoky Mountains." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href={`https://mattmohandiss.com${Astro.url.pathname}`} />
+    <link rel="icon" href="/mm.svg" />
+  </head>
+  <body>
+    <main><slot /></main>
+  </body>
+</html>
