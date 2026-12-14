@@ -1,36 +1,17 @@
-# Matt Mohandiss  
-Software Engineer — Evaluation Platforms · Cloud Infrastructure · Human–AI Systems
+# Matt Mohandiss
 
-Copenhagen, Denmark 🇩🇰
+I’m a software engineer in Copenhagen and a computer science master’s student at the University of Copenhagen. I build cloud infrastructure and developer tools, and study how AI systems generalize.
 
-I build reliable backend systems and automated evaluation platforms for complex software.
+- [Ottonic](https://github.com/ottonic) — my early-stage startup building engineering tools for AI assistants.
+- [Firefox Tabs MCP](https://github.com/mattmohandiss/firefox-tabs-mcp) — a prototype for managing tabs across devices.
+- [WorldSim](https://github.com/mattmohandiss/worldSim) — procedural voxel landscapes and lighting.
 
----
+[Website](https://mattmohandiss.com) · [Résumé](https://mattmohandiss.com/resume/) · [LinkedIn](https://www.linkedin.com/in/mattmohandiss/) · [Email](mailto:mattmohandiss@gmail.com)
 
-### 🧑🏽 About Me
+<details>
+<summary>Working on this site</summary>
 
-<img align="right" src="stats/donut_by_weighted.png" alt="Language Stats" width="50%" />
+Use Node 24. Run `npm ci` and `npm run dev`. Edit `src/career.ts` for résumé details and `src/portfolio.ts` for the project gallery.
 
-Currently pursuing an MS in Computer Science at the University of Copenhagen with interests in:
-- Human–computer interaction
-- Evaluation of human–AI systems
-- Constraint-based feedback systems
-- ML evaluation and anomaly detection
-
-### 🛠 Tech Focus
-- **Backend:** Python, Go, Java  
-- **Cloud & Platform:** Azure, Kubernetes, Terraform, Docker, Helm  
-- **Data Systems:** PostgreSQL, Elasticsearch, message queues  
-- **DevOps & CI/CD:** GitHub Actions, release automation, quality gates  
-- **Observability:** Prometheus, Grafana, SLIs/SLOs  
-- **Research Interests:** HCI, ML evaluation, automated feedback systems  
-
-<br clear="right"/>
-
-### 🚀 Currently Exploring
-- Interaction design for automated feedback in professional tools  
-- Human–AI evaluation methods  
-- Scalable ML evaluation infrastructure  
-
-### 📫 Contact
-[Website](https://mattmohandiss.com) · [Resume](https://mattmohandiss.com/resume) · [LinkedIn](https://linkedin.com/in/mattmohandiss/) · [Email](mailto:mattmohandiss@gmail.com)
+Run `npm run build` and `npm run preview` to check the static output. The Pages workflow publishes `dist/` from `master` with GitHub Actions selected as the Pages source. Set the custom domain to `mattmohandiss.com` in Pages settings.
+</details>
