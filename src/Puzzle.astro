@@ -1,0 +1,25 @@
+---
+const outline = 'M-96-48H0V-80H48V-48H96V48H48V80H-48V48H-96Z';
+const red = '#df7055', blue = '#6595b6', paper = '#fff6df';
+---
+<g transform="translate(150 90) rotate(-8) skewX(9) scale(1.13 .86)" stroke-width="2.2">
+  <path d={outline} transform="translate(3 14)" fill="#d5aa91" stroke="none"/>
+  <path d={outline} transform="translate(0 9)" fill="#b98f76"/>
+  <path d={outline} fill={paper}/>
+  <path d="M-96 0H96M-48-48V48M0-48V80M48-48V48M0-48H48M-48 48H48" opacity=".22"/>
+  <path d="M-66-25h-17m6-6-6 6 6 6" stroke-linecap="round"/>
+  <path d="M-24-36l12 22h-24Z" fill={red}/>
+  <circle cx="-72" cy="24" r="11" fill={blue}/>
+  <rect x="14" y="13" width="21" height="21" fill={red}/>
+  {[[0,-48,red],[48,0,red],[-48,0,blue]].map(([x,y,color]) =>
+    <g transform={`translate(${x} ${y})`}>
+      <g class={x === 0 ? 'slider' : undefined}>
+        <rect width="48" height="48" rx="5" fill="#895d51"/>
+        <rect y="-7" width="48" height="48" rx="5" fill={color}/>
+        <path d="M6-2H41" stroke="white" opacity=".45"/>
+        {x === 0 ? <path d="M24 5l13 23H11Z" fill={paper}/> :
+          x === 48 ? <rect x="14" y="7" width="20" height="20" fill={paper}/> :
+          <circle cx="24" cy="17" r="11" fill={paper}/>}
+      </g>
+    </g>)}
+</g>

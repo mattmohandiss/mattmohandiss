@@ -6,26 +6,30 @@ import { projects } from './portfolio';
 <section id="projects" aria-labelledby="gallery-title">
   <h2 id="gallery-title">Selected projects</h2>
   <div class="grid">
-    {projects.map(({id,title,intro,detail,url,image}) => <>
-      <button class="tile" id={id} aria-haspopup="dialog" aria-controls={`${id}-notes`}>
+    {projects.map(({id,title,intro,detail,url,image}) => {
+      const Tile = url ? 'a' : 'button';
+      const attrs = url
+        ? { href:url, target:'_blank', rel:'noopener', 'aria-label':`${title} — ${url.startsWith('https://github.com/') ? 'View on GitHub' : 'Play online'} (opens in a new tab)` }
+        : { 'aria-haspopup':'dialog' as const, 'aria-controls':`${id}-notes` };
+      return <>
+      <Tile class="tile" id={id} {...attrs}>
         <span class="art" aria-hidden="true">
           {image ? <img src={image} alt="" width="960" height="600"/> : <Artwork id={id}/>}
         </span>
-          <span class="open"><Icon name="plus" size={16}/></span>
+        <span class="open"><Icon name={url ? 'external' : 'plus'} size={16}/></span>
         <span class="caption"><strong>{title}</strong>{intro}</span>
-      </button>
-      <dialog id={`${id}-notes`} aria-labelledby={`${id}-title`} closedby="any">
+      </Tile>
+      {detail && <dialog id={`${id}-notes`} aria-labelledby={`${id}-title`} closedby="any">
         <form method="dialog"><button aria-label="Close project"><Icon name="plus" size={24}/></button></form>
         <h2 id={`${id}-title`}>{title}</h2>
         {image && <img src={image} loading="lazy" alt="A creek winding between trees and grazing deer in Hølm" width="960" height="600"/>}
         <p>{detail}</p>
-        {url && <a href={url} target="_blank" rel="noopener" aria-label={`${title} on GitHub (opens in a new tab)`}>{title} on GitHub <Icon name="external" size={15}/></a>}
-      </dialog>
-    </>)}
+      </dialog>}
+    </>})}
   </div>
 </section>
 <script>
-  for (const tile of document.querySelectorAll<HTMLButtonElement>('.tile')) {
+  for (const tile of document.querySelectorAll<HTMLButtonElement>('button.tile')) {
     const dialog = document.getElementById(tile.getAttribute('aria-controls')!) as HTMLDialogElement;
     tile.onclick = () => dialog.showModal();
   }
@@ -63,6 +67,8 @@ import { projects } from './portfolio';
   #nix { --tile-paper:#d9e8ef; --tile-ink:#163952 }
   #world { --tile-paper:#f4e9c9; --tile-ink:#323923 }
   #games { --tile-paper:#dee6d4; --tile-ink:#263d33 }
+  #sheep { grid-column:span 6; --tile-paper:#bbd5bb; --tile-ink:#203c36 }
+  #too-fast { grid-column:span 6; --tile-paper:#f6e5dc; --tile-ink:#392f31 }
   .art { display:grid; place-items:center; width:100%; height:190px; padding:22px 18px 0 }
   #ottonic .art { height:216px }
   .art :global(svg) { width:100%; height:100%; min-height:0; overflow:visible }
@@ -91,7 +97,6 @@ import { projects } from './portfolio';
   dialog::backdrop { background:#091610aa }
   dialog h2 { padding-right:34px }
   dialog img { margin-bottom:18px; border-radius:8px }
-  dialog a { display:inline-flex; align-items:center; gap:8px; margin-top:1.25rem }
   form button { rotate:45deg; width:42px; height:42px }
   @media(min-width:761px) and (max-width:980px) {
     .tile:not(#holm,#ottonic) { grid-column:span 6 }
@@ -99,24 +104,34 @@ import { projects } from './portfolio';
   @media(max-width:760px) {
     .grid { grid-template-columns:1fr; gap:20px }
     #gallery-title { margin-bottom:22px }
-    .tile,#holm,#ottonic { grid-column:1 }
+    .tile,#holm,#ottonic,#sheep,#too-fast { grid-column:1 }
     #holm { min-height:310px }
     .art,#ottonic .art { height:180px }
     .caption { padding:18px 22px 24px }
     h2 { font-size:2.1rem }
   }
-  @media(prefers-reduced-motion:no-preference) {
-    .art :global(svg),.art img { transition:transform .5s ease }
-    .tile:is(:hover,:focus-visible) .art :global(svg) { transform:translateY(-4px) scale(1.05) }
-    #holm:is(:hover,:focus-visible) img { transform:scale(1.08) }
-    #nix:is(:hover,:focus-visible) .art :global(svg) { transform:rotate(60deg) }
-    #games:is(:hover,:focus-visible) .art :global(svg) { transform:rotate(10deg) scale(1.06) }
-    #tabs .art :global(g) { transition:translate .4s ease }
-    #tabs:is(:hover,:focus-visible) .art :global(svg>g:first-child) { translate:-12px -6px }
-    #tabs:is(:hover,:focus-visible) .art :global(svg>g:last-child) { translate:12px 6px }
-    #networks:is(:hover,:focus-visible) .art :global(.signal) { animation:trace .7s ease-out }
-    @keyframes trace { from { stroke-dashoffset:340 } to { stroke-dashoffset:0 } }
-    dialog[open] { animation:arrive .2s ease-out }
-    @keyframes arrive { from { opacity:0; translate:0 12px } }
+  .tile { --motion: .55s cubic-bezier(.22,.75,.22,1) }
+  .art img, .art :global(svg) { transition:transform var(--motion) }
+  .open { transition:color .2s, background-color .2s }
+  #tabs .art :global(svg>g),
+  .art :global(:is(.sun,.wool,.slider,.flake,.shade)) {
+    transition:translate var(--motion), rotate var(--motion), stop-opacity var(--motion);
   }
+  .tile:is(:hover,:focus-visible) .art :global(svg) { transform:translateY(-3px) scale(1.025) }
+  #holm:is(:hover,:focus-visible) img { transform:scale(1.045) }
+  #tabs:is(:hover,:focus-visible) .art :global(svg>g:first-child) { translate:-10px -5px }
+  #tabs:is(:hover,:focus-visible) .art :global(svg>g:last-child) { translate:10px 5px }
+  .tile:is(:hover,:focus-visible) .art :global(.wool) { translate:var(--gather) 0 }
+  .tile:is(:hover,:focus-visible) .art :global(.slider) { translate:-48px 0 }
+  .tile:is(:hover,:focus-visible) .art :global(.sun) { translate:20px 11px }
+  .tile:is(:hover,:focus-visible) .art :global(.shade) { stop-opacity:.36 }
+  .tile:is(:hover,:focus-visible) .art :global(.flake) { rotate:60deg }
+  .tile:is(:hover,:focus-visible) .art :global(.cursor) { animation:blink var(--motion) }
+  .tile:is(:hover,:focus-visible) .art :global(.pad) { animation:press var(--motion) }
+  .tile:is(:hover,:focus-visible) .art :global(.trace) { stroke-dasharray:1; animation:trace var(--motion) }
+  @keyframes blink { 40%,65% { opacity:0 } }
+  @keyframes press { 40%,60% { translate:0 4px } }
+  @keyframes trace { from { stroke-dashoffset:1 } to { stroke-dashoffset:0 } }
+  dialog[open] { animation:arrive .2s ease-out }
+  @keyframes arrive { from { opacity:0; translate:0 12px } }
 </style>

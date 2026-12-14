@@ -1,0 +1,34 @@
+---
+const flock = [
+  [151,93,.87,1], [215,72,.78,1], [277,83,.86,-1],
+  [206,118,1,1], [319,122,1,1], [258,149,1.08,-1], [142,151,1.1,1],
+];
+---
+<g stroke-width="1.8" stroke-linecap="round">
+  <path fill="#94b996" stroke="none" d="M17 111Q66 65 164 58T375 92Q323 67 216 85T17 111"/>
+  <g transform="translate(82 42) skewY(-6)" fill="#f3d09a">
+    {[0,15].map(y => <rect y={y} width="186" height="6" rx="1"/>)}
+    {[5,63,121,179].map(x => <path transform={`translate(${x} 0)`} d="M-4 32V-6L0-10 4-6V32Z"/>)}
+  </g>
+  {[[50,76],[82,81],[174,62],[66,154],[115,110],[189,164],[237,99],[304,55],[347,80],[365,136],[303,156]].map(([x,y]) =>
+    <path transform={`translate(${x} ${y})`} d="M-5-5 0 0 2-9M6 0l3-4" stroke="#47755b"/>)}
+  <path d="M34 99l5-9 10-2 8 11ZM320 69l6-12 13 1 7 11Z" fill="#a2af9e"/>
+  {flock.map(([x,y,size,dir]) =>
+    <g transform={`translate(${x} ${y}) scale(${size*dir} ${size})`}>
+      <g class="wool" style={`--gather:${(226-x)*dir*.12}px`}>
+        <ellipse rx="25" ry="4" fill="#719879" stroke="none"/>
+        <path d="M-14-14v13m6-12v10m16-10v10m6-11v13" stroke-width="3.5"/>
+        <path d="M-19-14Q-27-23-18-29Q-17-37-8-35Q-2-42 6-36Q17-38 18-30Q26-25 19-17Q19-8 9-9Q2-3-5-9Q-14-5-19-14Z" fill="#fff9e6"/>
+        <path d="M-20-20q7 8 13 5 9 6 22 0" stroke="#e1d8b8" stroke-width="3"/>
+        <path d="M14-26q-9-5-8 0l7 4q6 15 13 6l-2-11 5-4-10 1Z" fill="currentColor"/>
+        <circle cx="20" cy="-24" r="1.3" fill="ivory" stroke="none"/>
+      </g>
+    </g>)}
+  <g transform="translate(70 128)">
+    <ellipse rx="38" ry="4" fill="#719879" stroke="none"/>
+    <path fill="currentColor" d="M-24-25Q-44-13-52-30Q-39-22-29-33Q-21-40-7-31L13-24 18-36 24-29 31-34 30-22 41-18 37-13 22-13 14-8 32-2H8L-11-18-20-16-26-1H-34L-28-18Z"/>
+    <path d="M9-26 20-30 15-19 20-12 11-7 4-15Z" fill="#fff9e6"/>
+    <path d="M8-26 17-13" stroke="#e98c50" stroke-width="4"/>
+    <circle cx="26" cy="-21" r="1.4" fill="ivory" stroke="none"/>
+  </g>
+</g>

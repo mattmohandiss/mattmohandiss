@@ -10,7 +10,6 @@ export const projects = [
     id: 'ottonic',
     title: 'Ottonic',
     intro: 'Helping AI assistants read mechanical designs.',
-    detail: 'At my early-stage startup I’m building four tools for geometry, simulation, standards and design review. In one demo the assistant measures a 0.8 mm wall, checks the cross-section, then verifies that the revised model brings it to 3 mm.',
     url: 'https://github.com/ottonic',
   },
   {
@@ -29,21 +28,18 @@ export const projects = [
     id: 'tabs',
     title: 'Firefox Tabs MCP',
     intro: 'Finding that one tab I left open on another device.',
-    detail: 'I built a prototype that lets an AI assistant find and manage open tabs across devices. The extension excludes private tabs and strips query strings by default. You approve changes locally, and a bulk close skips active, pinned or changed tabs.',
     url: 'https://github.com/mattmohandiss/firefox-tabs-mcp',
   },
   {
     id: 'nix',
     title: 'My NixOS setup',
     intro: 'My desktop and development tools, written down as code.',
-    detail: 'Rather than keeping a list of steps to set up a new machine, I keep the setup itself in Git. My NixOS configuration covers the system and my personal environment, including my editor and development tools.',
     url: 'https://github.com/mattmohandiss/nixos-config',
   },
   {
     id: 'world',
     title: 'WorldSim',
     intro: 'Voxel landscapes that change with the light.',
-    detail: 'Before Hølm, I experimented with generating terrain from noise and rendering it as blocks in LÖVE. The fun part was getting the light and shadows to change as the sun moves across the sky.',
     url: 'https://github.com/mattmohandiss/worldSim',
   },
   {
@@ -51,5 +47,17 @@ export const projects = [
     title: 'Beyond the hits',
     intro: 'Recommending games beyond the usual bestsellers.',
     detail: 'I compared eight ways to recommend video games. Reranking a shortlist using game descriptions raised the top-ten hit rate from 21.34% to 22.35% over a popularity baseline. The bigger difference was in what people got to see: the recommendations spanned 55.79% of the catalog, up from 1.07%.',
+  },
+  {
+    id: 'sheep',
+    title: 'Sheep',
+    intro: 'How a flock responds to a sheepdog, one sheep at a time.',
+    url: 'https://github.com/mattmohandiss/sheep',
+  },
+  {
+    id: 'too-fast',
+    title: 'Too Fast 2',
+    intro: 'A puzzle game about shapes and colors. Play in your browser.',
+    url: 'https://mattmohandiss.github.io/Too-Fast-2/',
   },
 ];

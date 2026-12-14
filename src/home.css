@@ -86,20 +86,18 @@
 @media(max-width: 440px) {
   .social { display: grid; grid-template-columns: repeat(2, max-content); gap: 18px 36px }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .hiker { animation:hike 12s linear infinite }
-  .boots::before { animation:step .65s steps(1) infinite }
-  @supports (animation-timeline: scroll()) {
-    .hero h1>span {
-      animation-name: part;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: scroll(root);
-      animation-range: 0px 330px;
-    }
-    .hero h1>span:first-child { --distance: -3.5vw }
-    .hero h1>span:last-child { --distance: 3.5vw }
+.hiker { animation:hike 12s linear infinite }
+.boots::before { animation:step .65s steps(1) infinite }
+@supports (animation-timeline: scroll()) {
+  .hero h1>span {
+    animation-name: part;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root);
+    animation-range: 0px 330px;
   }
+  .hero h1>span:first-child { --distance: -3.5vw }
+  .hero h1>span:last-child { --distance: 3.5vw }
 }
 @keyframes hike {
   from { translate:calc(-50% - 6ch) 0; opacity:0 }

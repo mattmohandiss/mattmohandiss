@@ -1,13 +1,16 @@
 ---
+import Pasture from './Pasture.astro';
+import Puzzle from './Puzzle.astro';
 const { id } = Astro.props;
 const layers = [[48,90,132],[28,69,111,152],[28,69,111,152],[68,112]];
-const nodes = [[147,90],[89,38],[69,123],[195,46],[212,126],[32,89],[110,155],[239,76],[259,129],[136,28],[35,143],[184,152]];
-const edges = [[0,1],[0,2],[0,3],[0,4],[1,5],[1,9],[2,5],[2,6],[2,10],[3,7],[3,9],[4,7],[4,8],[4,11],[6,11]];
+const map = 'M36 47 110 17 190 44 264 16V135L190 165 110 138 36 168Z';
 ---
-<svg viewBox="0 0 300 180" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linejoin="round">
+<svg viewBox={id === 'sheep' ? '0 0 400 180' : '0 0 300 180'} xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linejoin="round">
+  {id === 'sheep' && <Pasture/>}
+  {id === 'too-fast' && <Puzzle/>}
   {id === 'ottonic' && <>
     <g stroke-width=".7" opacity=".8">
-      <path d="M37 99v35m132 21v30m76-69v34M30 124l145 59m-142-52 8-12m125 65 7-12m6 0 73-36m-12-5 10 11"/>
+      <path class="trace" pathLength="1" d="M37 99v35m132 21v30m76-69v34M30 124l145 59m-142-52 8-12m125 65 7-12m6 0 73-36m-12-5 10 11"/>
       <path d="M27 81 259 144M17 136l252-100M150 0v163" stroke-dasharray="9 3 2 3" opacity=".65"/>
     </g>
     <g fill="currentColor" stroke="none" font-family="monospace" font-size="9">
@@ -33,28 +36,73 @@ const edges = [[0,1],[0,2],[0,3],[0,4],[1,5],[1,9],[2,5],[2,6],[2,10],[3,7],[3,9
     {layers.slice(1).map((layer,i)=>layer.map(y=>layers[i].map(z=>
       <line x1={42+i*72} y1={z} x2={114+i*72} y2={y} stroke="#9e5534" stroke-opacity=".65"/>
     )))}
-    {layers.map((layer,i)=>layer.map(y=><circle cx={42+i*72} cy={y} r="9" stroke-width="2" fill={i===3?'#d36036':'#fff4dd'}/>))}
-    <path d="M42 90 114 28 186 111 258 68" stroke="#dc5b24" stroke-width="3" stroke-linecap="round" stroke-dasharray="340" class="signal" />
+    <path d="M42 90 114 28 186 111 258 68" stroke="#c94f25" stroke-width="4" pathLength="1" class="trace"/>
+    {layers.map((layer,i)=>layer.map(y=><g transform={`translate(${42+i*72} ${y})`} stroke-width="1.8">
+      <circle cy="3" r="11" fill="#c58e69"/>
+      <circle r="11" fill={[90,28,111,68][i]===y?'#ea8452':'#fff4dd'}/>
+      <path d="M-6-2Q-5-6 0-6" stroke="white" stroke-linecap="round"/>
+    </g>))}
   </>}
   {id === 'atlas' && <>
-    {edges.map(([a,b])=><line x1={nodes[a][0]} y1={nodes[a][1]} x2={nodes[b][0]} y2={nodes[b][1]} stroke-dasharray="4 3" opacity=".7"/>)}
-    {nodes.map(([x,y],i)=><g transform={`translate(${x} ${y})`}>
-      <circle r={i===0?25:i<5?16:7} fill={i===0?'#ebaf6a':i<5?'#86b7a3':'#d6edca'} stroke="#203c36" stroke-width="3"/>
-      {i<5 && <path d="M-3 -4l-4 4 4 4m6-8 4 4-4 4" stroke="#203c36" stroke-width="2"/>}
+    <clipPath id="folds"><path d={map}/></clipPath>
+    <path d={map} transform="translate(2 5)" fill="#8fa685" stroke="#102922" stroke-width="2"/>
+    <g clip-path="url(#folds)">
+      <path d={map} fill="#fcf1ce"/>
+      <path d="M25 92Q69 100 74 68T161 34L129 0H25ZM118 161Q99 103 146 117T217 90L275 97V170Z" stroke="none" fill="#b3d19c"/>
+      {[[51,47],[176,147],[251,84]].map(([x,y]) =>
+        <g transform={`translate(${x} ${y})`} stroke="#648460" opacity=".68">
+          {[.25,.44,.63,.82,1].map(s=><path transform={`scale(${s})`} vector-effect="non-scaling-stroke" d="M-48-15C-48-66-4-37 18-51S76-32 43 2 38 47 5 54-48 28-48-15Z"/>)}
+        </g>)}
+      <path d="M82 170C60 138 143 119 121 88S174 77 165 22" stroke="#77b3c5" stroke-width="9"/>
+      <path d="M110 17 190 44V165L110 138Z" fill="#203c36" fill-opacity=".16" stroke="#72836b"/>
+    </g>
+    <path d={map} stroke-width="2"/>
+    <path class="trace" pathLength="1" d="M65 119C44 86 110 106 103 74S136 53 150 87 213 126 227 64" stroke="#c4522c" stroke-width="4"/>
+    {[[65,119],[150,87],[227,64]].map(([x,y])=><g transform={`translate(${x} ${y})`} stroke-width="2">
+      <circle r="16" stroke="#16382e" fill="#245247"/>
+      <path d="M-6-4l-4 4 4 4M6-4l4 4-4 4M2-7-2 7" stroke="#fff4dd" stroke-linecap="round"/>
     </g>)}
   </>}
   {id === 'tabs' && [0,1,2].map(i=>
     <g transform={`translate(${42+i*18} ${22+i*21}) rotate(${i*6-7} 90 45)`} stroke-width="2">
-      <rect width="180" height="96" rx="9" fill={['#9b86c7','#faaf6f','#fff9ec'][i]}/>
+      <rect y="4" width="180" height="96" rx="9" fill="#9883ac"/>
+      <rect width="180" height="96" rx="9" fill={['#a692cc','#f6ac6c','#fff9ec'][i]}/>
       <path d="M0 22H180"/>
       {[12,22,32].map(x=><circle cx={x} cy="11" r="2" fill="currentColor"/>)}
-      {i===2 && <g stroke-linecap="round"><circle cx="78" cy="53" r="14"/><path d="m88 63 14 14m13-24 8-3m-12-10 6-7" stroke-width="4"/></g>}
+      {i===2 && <g stroke-linecap="round"><circle cx="82" cy="54" r="16" fill="#dfd4ef"/><path d="M73 53q1-7 8-8" stroke="white" stroke-width="3"/><path d="m94 66 13 13m7-25 8-3m-12-10 6-7" stroke-width="4"/></g>}
     </g>
   )}
-  {id === 'nix' && <g transform="translate(150 90)" stroke="none">
-    {Array.from({length:6},(_,i)=>
-      <path transform={`rotate(${i*60})`} fill={i%2?'#376492':'#689ecd'} d="M-19-75H0L33-18H14L3-37H-37L-46-53H-6Z"/>
-    )}
+  {id === 'nix' && <g stroke-width="2" fill="#fff5db">
+    <ellipse cx="149" cy="156" rx="117" ry="11" fill="#b4ced9" stroke="none"/>
+    <path d="M196 98C296 98 222 108 240 145" fill="none"/>
+    <rect x="99" y="106" width="90" height="28" rx="5" fill="#91afc0"/>
+    <rect x="78" y="12" width="147" height="108" rx="13" fill="#94b7ca"/>
+    <rect x="61" y="12" width="151" height="108" rx="12"/>
+    <rect x="72" y="23" width="129" height="76" rx="8" fill="#193949"/>
+    <path d="M80 34l5 4-5 4" fill="none" stroke="#fff5db"/>
+    <path class="cursor" d="M89 42h7" stroke="#ffb466" stroke-width="3"/>
+    <g transform="translate(137 61) scale(.365)" stroke="none">
+      <g class="flake">
+        {Array.from({length:6},(_,i)=>
+          <path transform={`rotate(${i*60})`} fill={i%2?'#89bce5':'#e2f5ff'} d="M-19-75H0L33-18H14L3-37H-37L-46-53H-6Z"/>
+        )}
+      </g>
+    </g>
+    <path d="M77 109h22m5 0h6M217 33v24m4-24v24"/>
+    <circle cx="191" cy="109" r="3.5" fill="#ee9861"/>
+    <path d="M46 152v6h166v-6l-12-18H58Z" fill="#91afc0"/>
+    <path d="M46 152h166l-12-21H58Z"/>
+    {[136,141,146].map(y=><path d={`M61 ${y}H197`} stroke-dasharray="7 3" stroke-width="3"/>)}
+    <path d="M104 146h49" stroke-width="3"/>
+    <rect x="228" y="133" width="25" height="25" rx="10"/>
+    <path d="M240 133v9m-12 0h25"/>
+  </g>}
+  {id === 'world' && <g class="sun" stroke="#ad6428" stroke-width="2" stroke-linecap="round">
+    <linearGradient id="terrain-shadow">
+      <stop class="shade" stop-color="#213c35" stop-opacity=".14"/>
+    </linearGradient>
+    <circle cx="209" cy="28" r="15" fill="#f3b550"/>
+    {Array.from({length:10},(_,i)=><path transform={`rotate(${36*i} 209 28)`} d="M209 7V3"/>)}
   </g>}
   {id === 'world' && Array.from({length:10},(_,i)=>Array.from({length:10},(_,j)=>{
     const height = Math.round(2.5*Math.sin(i*.68)+2*Math.cos(j*.8)+3);
@@ -65,14 +113,25 @@ const edges = [[0,1],[0,2],[0,3],[0,4],[1,5],[1,9],[2,5],[2,6],[2,10],[3,7],[3,9
       <path d={`M11 0 0 5V${bottom}l11-5Z`} fill={height<1?'#305573':'#5d523d'}/>
       <path d="M-11 0 0 5 11 0v6L0 11-11 6Z" fill={height<1?'#427c99':'#577548'}/>
       <path d="M0-5 11 0 0 5-11 0Z" fill={height<1?'#74b9cc':height>6?'#fffcf5':height>4?'#a1bd79':'#78a062'}/>
+      {height>0 && height<5 && <path d="M0-5 11 0 0 5-11 0Z" fill="url(#terrain-shadow)"/>}
     </g>
   }))}
-  {id === 'games' && <g transform="rotate(-10 150 90)" stroke-width="3">
-    <path d="M150 64C185 21 93 47 142 6" />
+  {id === 'games' && <g transform="rotate(-10 150 90)" stroke-width="2.3">
+    <path d="M150 49C151 6 76 48 89 9S176 31 208 9" stroke-width="3" stroke-linecap="round"/>
+    <rect x="144" y="32" width="12" height="14" rx="3" fill="#6a806e"/>
     <path d="M87 49H213Q235 49 240 82L247 122Q249 161 212 143L185 121H115L88 143Q51 161 53 122L60 82Q65 49 87 49Z" fill="#a1b6a3"/>
     <path d="M87 41H213Q235 41 240 74L247 114Q249 153 212 135L185 113H115L88 135Q51 153 53 114L60 74Q65 41 87 41Z" fill="#fff6e1"/>
+    <circle cx="96" cy="81" r="26" fill="#e4dfc4" stroke="#b1ae91" stroke-width="1.4"/>
     <path d="M90 62h12v13h13v12h-13v13H90V87H77V75h13Z" fill="#445c50"/>
-    <circle cx="193" cy="87" r="10" fill="#e69f4e"/><circle cx="218" cy="69" r="10" fill="#de6950"/>
+    <path d="M94 71v-5m-13 13h5" stroke="#96ae9a"/>
+    {[[193,87],[218,69]].map(([x,y],i)=><g transform={`translate(${x} ${y})`}>
+      <circle r="11" fill="#7d5842"/>
+      <g class="pad">
+        <circle cy="-4" r="11" fill={i?'#de6950':'#e9a658'}/>
+        <path d="M-6-6q1-4 6-4" stroke="#fff6e1" stroke-linecap="round"/>
+      </g>
+    </g>)}
+    <path d="M135 59h30m-30 5h30m-30 5h30" stroke="#a1b6a3"/>
     <path d="M134 94h10m10 0h10" stroke-linecap="round" stroke-width="5"/>
   </g>}
 </svg>
