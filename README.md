@@ -11,7 +11,7 @@ I’m a software engineer in Copenhagen and a computer science master’s studen
 <details>
 <summary>Working on this site</summary>
 
-Use Node 24. Run `npm ci` and `npm run dev`. Edit `src/career.ts` for résumé details and `src/portfolio.ts` for the project gallery.
+With Nix and direnv, run `direnv allow` to load Node 24, `just` and `nixfmt`. Run `just setup` to install dependencies, then `just dev` to start the development server. Edit `src/career.ts` for résumé details and `src/portfolio.ts` for the project gallery.
 
-Run `npm run build` and `npm run preview` to check the static output. The Pages workflow publishes `dist/` from `master` with GitHub Actions selected as the Pages source. Set the custom domain to `mattmohandiss.com` in Pages settings.
+Run `just check` for local checks, `just build` to generate `dist/` or `just preview` to build and serve it locally. The Pages workflow publishes `dist/` from `master` with GitHub Actions selected as the Pages source. Set the custom domain to `mattmohandiss.com` in Pages settings.
 </details>

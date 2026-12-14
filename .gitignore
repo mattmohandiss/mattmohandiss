@@ -1,4 +1,9 @@
 .serena/
+.direnv/
+.env
+.env.*
+!.env.example
+result
 .astro/
 node_modules/
 dist/
