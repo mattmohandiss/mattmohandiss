@@ -36,7 +36,15 @@ import { projects } from './portfolio';
 </script>
 <style>
   h2 { margin-bottom:24px }
-  #gallery-title { text-align:center; margin-bottom:32px }
+  #gallery-title {
+    position:absolute;
+    width:1px;
+    height:1px;
+    margin:0;
+    overflow:hidden;
+    clip-path:inset(50%);
+    white-space:nowrap;
+  }
   .grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:24px }
   .tile {
     position:relative;
@@ -103,7 +111,6 @@ import { projects } from './portfolio';
   }
   @media(max-width:760px) {
     .grid { grid-template-columns:1fr; gap:20px }
-    #gallery-title { margin-bottom:22px }
     .tile,#holm,#ottonic,#sheep,#too-fast { grid-column:1 }
     #holm { min-height:310px }
     .art,#ottonic .art { height:180px }
