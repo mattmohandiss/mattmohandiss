@@ -1,5 +1,11 @@
 export const projects = [
   {
+    id: 'networks',
+    title: 'Weight-space learning',
+    intro: 'When one network compresses another, does it learn to make the same mistakes?',
+    url: '/research/',
+  },
+  {
     id: 'holm',
     title: 'Hølm',
     intro: 'A pixel-art wilderness with a mind of its own.',
@@ -11,12 +17,6 @@ export const projects = [
     title: 'Ottonic',
     intro: 'Helping AI assistants read mechanical designs.',
     url: 'https://github.com/ottonic',
-  },
-  {
-    id: 'networks',
-    title: 'Tiny networks',
-    intro: 'Can a language model write another neural network?',
-    detail: 'I train language models to write 21 numbers: the weights and biases of a tiny classifier. I check the resulting network on all 1,000 possible inputs. A 7B model solved all ten held-out threshold problems across two runs, but failed when the rule structure changed. I’m investigating how much the order of those numbers matters.',
   },
   {
     id: 'atlas',

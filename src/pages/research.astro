@@ -1,0 +1,120 @@
+---
+import Layout from '../Layout.astro';
+import { email } from '../career';
+
+import Networks from '../research/Networks.astro';
+import Digits from '../research/Digits.astro';
+import Theta from '../research/Theta.astro';
+---
+<Layout title="Weight-space learning — Matt Mohandiss" description="Three experiments on neuron order, learned compression and how well Theta preserves the decisions of individual neural networks.">
+  <article class="wrap">
+    <header>
+      <a href="/">← Matt Mohandiss</a>
+      <time datetime="2026-12">December 2026</time>
+    </header>
+    <h1>Weight-space learning</h1>
+    <p class="lead">The networks I compressed agreed with their sources about 95% of the time. They agreed just as often with other networks trained on the same task. So what did my compressor actually learn?</p>
+    <p>I study how neural networks learn to transform the weights of other networks. Here are three preliminary experiments you can explore.</p>
+    <nav aria-label="Experiments">
+      <a href="#order">01 · Neuron order</a>
+      <a href="#digits">02 · Handwritten digits</a>
+      <a href="#theta">03 · Theta</a>
+    </nav>
+    <section id="order">
+      <h2>Same network, different order</h2>
+      <p>I gave Qwen2.5-1.5B the weights of a network that checks four conditions, like <code>x &gt; 4</code> and <code>y &lt; 7</code>. Its job was to write a smaller network with four hidden neurons instead of eight. A single wrong decision on any of the 10,000 possible inputs counted as a failure.</p>
+      <Networks/>
+      <h3>What Qwen learned</h3>
+      <p>I trained two adapters on the same 62 rules. For one, I swapped the neurons in each adjacent pair, moving their connections with them. That changed the numbers Qwen saw but left every output score intact.</p>
+      <table>
+        <caption>Exact compressions on 32 held-out rules</caption>
+        <thead><tr><th scope="col">Training order</th><th scope="col">Original test</th><th scope="col">Swapped test</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Original</th><td class="match">24 / 32</td><td>0 / 32</td></tr>
+          <tr><th scope="row">Swapped</th><td>0 / 32</td><td class="match">24 / 32</td></tr>
+        </tbody>
+      </table>
+      <p>Both orders worked in this run, but neither adapter handled the switch. Only four of the 25 target parameters varied, so Qwen could have learned a shortcut based on position.</p>
+      <details>
+        <summary>Training and scoring the rewrite</summary>
+        <p>Each rule tests four integer inputs from 0 to 9. Two rectified linear units (ReLUs) per input turn each condition into a zero or one. A ReLU keeps positive values and replaces negative ones with zero. For example, ReLU(x − 4) − ReLU(x − 5) equals one exactly when x &gt; 4. In the smaller network, ReLU(5 − x) instead measures the violation. The output is 0.5 minus the sum of all four violations.</p>
+        <p>Qwen saw 49 comma-separated parameters and generated 25. I trained each LoRA adapter for three epochs with seed 2026. The first threshold was odd in training and even at test time. The table shows the saved Colab run on the same 32 test rules in each cell. Invalid replies count as failures. Exactness refers to binary decisions on this grid, not identical numerical scores.</p>
+      </details>
+      <a href="https://colab.research.google.com/drive/1ywy4DoJtI-nwrjwMk_MhCT0IipB9P4TE?usp=sharing">Train both adapters in Colab →</a>
+    </section>
+
+    <section id="digits">
+      <h2>Which classifier did I copy?</h2>
+      <p>Next I trained a compressor to turn a 4,225-parameter classifier into a 529-parameter one using a summary of its weights. Each task split <a href="https://doi.org/10.24432/C50P49">handwritten digits</a> into two groups of five. I trained the compressor on 96 groupings and tested it on 30 others.</p>
+      <p>For each test task, I trained four fresh classifiers from different starting weights. I compressed each one separately and checked the predictions on 1,797 images from new writers.</p>
+      <dl>
+        <div><dt>Agreement with its own source</dt><dd>95.29%</dd></div>
+        <div><dt>Agreement with other classifiers trained on the same task</dt><dd>95.30%</dd></div>
+      </dl>
+      <Digits/>
+      <p>Across all 30 tasks, when two originals disagreed, the compressed models sided with their own source <strong>49.49%</strong> of the time on average. A model that always gave the same answer regardless of its source would score 50% here, because I checked both sides of each pair.</p>
+      <p>The compressor reproduced much of the shared behaviour. I found little evidence that it preserved what made each classifier different.</p>
+      <details>
+        <summary>How I measured agreement across tasks</summary>
+        <p>The classifiers have 64 hidden ReLUs; the smaller versions have eight. I grouped neurons by the sign of their outgoing weights and summed their weighted contributions to form a summary independent of neuron order. The compressor learned from one source per training task. I froze it before testing the four new sources per held-out task.</p>
+        <p>Each of three compressor runs used the same 215,640 source–image cases. Each source had three alternatives. Of 323,460 pair–image comparisons, 3,324 were disagreements. Counting both directions gave 6,648 decisions per run. I report the mean across runs. Repeated images and pairs aren’t independent samples.</p>
+      </details>
+    </section>
+
+    <section id="theta">
+      <h2>What survives a trip through Theta?</h2>
+      <p><a href="https://weightspacelabs.ai/theta/">Theta</a> encodes a network’s weights and decodes them back into the same architecture. I used Theta-200M to reconstruct three independently trained ResNet-18s from Weight Space Labs’ <a href="https://huggingface.co/datasets/weightspacelabs/eval-zoo-resnet18-cifar100">CIFAR-100 evaluation zoo</a>.</p>
+      <p>I paired the originals and again looked only at images where they disagreed. With 100 classes, the reconstruction could also choose a label that neither original predicted.</p>
+      <Theta/>
+      <p>After ten steps of adjusting the encoded representation to better match the original weights, the gap between source and other matches grew from <strong>27.09 to 31.10 percentage points</strong>. It grew in every comparison, without using class labels for refinement.</p>
+      <p>That’s a small study with three models. Classification accuracy also improved, so I can’t separate the two effects. A simple 8-bit weight quantization preserved much more of the original behaviour, though the storage budgets differed.</p>
+      <details>
+        <summary>Reconstruction, refinement and the INT8 comparison</summary>
+        <p>I used the final checkpoints from seeds 1–3. Following the <a href="https://arxiv.org/abs/2612.25075">Theta paper</a>, I kept the decoder fixed and adjusted the latent values to reduce weight reconstruction error. For the INT8 comparison I rounded each parameter tensor to a symmetric 8-bit scale and converted it back to floating point.</p>
+        <p>I recalibrated batch normalization for every model on the same 4,096 training images. The original pairs disagreed on 2,464–2,509 of 10,000 test images. I counted a third prediction as a match to neither model and averaged the six directions equally. The comparisons share models and images.</p>
+      </details>
+    </section>
+    <footer>
+      <p>I’m interested in how to make a smaller network preserve the decisions that distinguish its source. If you’re working on a similar question, <a href={`mailto:${email}`}>get in touch</a>.</p>
+      <a href="/#projects">← All projects</a>
+    </footer>
+  </article>
+</Layout>
+<style>
+  article.wrap { width:min(46rem,92%); padding-block:2rem 5rem; font-size:1.1rem; line-height:1.65 }
+  header { display:flex; flex-wrap:wrap; justify-content:space-between; gap:.5rem; font-size:.95rem; color:var(--muted); margin-bottom:clamp(3rem,7vw,5rem) }
+  h1 { font-size:clamp(3rem,8vw,4.4rem); text-wrap:balance }
+  .lead { font-size:clamp(1.2rem,3vw,1.4rem); line-height:1.45; color:var(--ink) }
+  p,section>a,footer>a { display:block; margin-top:1.1rem }
+  p a { text-decoration:underline; text-underline-offset:.18em }
+  section,footer { border-top:1px solid var(--rule); margin-top:2.6rem; padding-top:2.4rem }
+  h2 { font-size:clamp(2rem,6vw,2.6rem); text-wrap:balance }
+  code { font: .9em var(--mono); white-space:nowrap }
+  nav { display:flex; flex-wrap:wrap; gap:.4rem 1.25rem; margin-top:1.5rem; font-size:.96rem }
+  table,dl { margin:1.6rem 0; font-size:1rem; line-height:1.4; font-variant-numeric:tabular-nums }
+  table { width:100%; table-layout:fixed; border-spacing:3px; text-align:center }
+  caption { text-align:left; font-weight:650; color:var(--ink); margin-bottom:.75rem }
+  th { font-weight:500; font-size:.9rem }
+  th:first-child { text-align:left }
+  td { padding:.85rem 0; background:var(--tint); border-radius:6px }
+  .match { background:var(--accent); color:var(--paper); font-weight:650 }
+  dl div { display:flex; align-items:center; justify-content:space-between; gap:1rem; border-bottom:1px solid var(--rule); padding:.75rem 0 }
+  dd { margin:0; font:500 clamp(1.7rem,5vw,2.3rem)/1 'Newsreader Variable',Georgia,serif; color:var(--accent) }
+  article :global(.explorer) {
+    --extra:clamp(0px,46vw - 23rem,4rem);
+    margin:1.6rem calc(-1 * var(--extra)); padding:clamp(12px,3vw,24px); background:var(--tint);
+    border-radius:18px; font-size:1rem; line-height:1.45; font-variant-numeric:tabular-nums;
+  }
+  article :global(figcaption) { font:500 1.65rem/1.14 'Newsreader Variable',Georgia,serif; color:var(--ink); letter-spacing:-.03em; margin-bottom:.8rem }
+  article :global(.note) { font-size:.92rem; color:var(--muted); line-height:1.5 }
+  article :global(.explorer :is(button,select)) {
+    border:1px solid var(--rule); border-radius:9px; font:550 .93rem/1.25 'DM Sans Variable',sans-serif;
+    background:var(--paper); color:var(--accent); min-height:44px; padding:.55rem .85rem; max-width:100%;
+  }
+  article :global(.explorer:not([data-theta]) button[aria-pressed=true]) { background:var(--accent); color:var(--paper) }
+  article :global(.explorer button:enabled:hover) { border-color:var(--rust) }
+  article :global(.explorer button:disabled) { opacity:.55; cursor:default }
+  article :global(details) { margin-top:1.25rem; font-size:1rem }
+  article :global(summary) { cursor:pointer; font-weight:600; color:var(--accent); padding-block:.55rem }
+  article :global(summary:hover) { color:var(--rust) }
+</style>

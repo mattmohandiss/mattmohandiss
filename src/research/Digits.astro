@@ -1,0 +1,118 @@
+<figure class="explorer" id="digit-explorer" hidden>
+  <figcaption>When the teachers disagree, which one does a compressed model follow?</figcaption>
+  <div class="controls">
+    <label>Show
+      <select>
+        <option value="split">Teacher disagreements</option>
+        <option value="all">All images</option>
+      </select>
+    </label>
+    <div class="step">
+      <button type="button" aria-label="Previous image">←</button>
+      <span data-position></span>
+      <button type="button" aria-label="Next image">→</button>
+    </div>
+  </div>
+  <div class="groups">
+    <span><b>Group 1</b> · 0, 5, 6, 8, 9</span>
+    <span><b>Group 2</b> · 1, 2, 3, 4, 7</span>
+  </div>
+  <div class="sample">
+    <div class="image">
+      <div class="pixels" aria-hidden="true">
+        {Array.from({ length: 64 }, () => <span />)}
+      </div>
+      <div aria-live="polite" aria-atomic="true" data-label></div>
+    </div>
+    <div class="choices" role="group" aria-label="Select a model to compare with both teachers">
+      {['Teacher A', 'Teacher B', 'Compressed A', 'Compressed B'].map((name, i) => (
+        <button type="button" aria-pressed={i === 2}>
+          <span>{name}</span> <strong></strong>
+        </button>
+      ))}
+    </div>
+  </div>
+  <p class="note">Select a model to compare its decisions across the filtered images.</p>
+  <div class="matches" aria-live="polite" aria-atomic="true"></div>
+  <details>
+    <summary>Which images and models?</summary>
+    <p>These are the first two of four width-64 teachers on the first held-out grouping,
+      not the aggregate across 30 groupings. Each compressed model comes from the
+      corresponding teacher’s weight summary (seed 2026). All decisions are archived.
+      The filter keeps only images where teachers A and B chose different groups.</p>
+    <p>All 1,797 test images, enlarged from 8 × 8 pixels: E. Alpaydin and C. Kaynak,
+      <a href="https://doi.org/10.24432/C50P49">Optical Recognition of Handwritten Digits</a>,
+      UCI Machine Learning Repository (1998),
+      <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  </details>
+</figure>
+
+<script>
+  import rows from './digits.json'
+
+  // UCI test order: 64 base-17 intensities, digit, then four packed decisions
+  // (teacher A/B, summary-2026 A/B, most significant bit first).
+  const images = rows.map((row, index) => {
+    const bits = parseInt(row[65], 16)
+    return { index, digit: row[64], pixels: row.slice(0, 64),
+      groups: [8, 4, 2, 1].map(mask => bits & mask ? 'Group 1' : 'Group 2') }
+  })
+  const split = images.filter(({ groups }) => groups[0] !== groups[1])
+  const root = document.querySelector<HTMLElement>('#digit-explorer')!
+  const select = root.querySelector('select')!
+  const pixels = root.querySelectorAll<HTMLElement>('.pixels span')
+  const choices = root.querySelectorAll('.choices button')
+  const [previous, next] = root.querySelectorAll('.step button')
+  let list = split
+  let position = 0
+  let model = 2
+
+  function show() {
+    const { index, digit, pixels: values, groups } = list[position]
+    pixels.forEach((pixel, i) => pixel.style.opacity = String(parseInt(values[i], 17) / 16))
+    root.querySelector('[data-position]')!.textContent = `${position + 1} / ${list.length}`
+    root.querySelector('[data-label]')!.textContent =
+      `Image ${index + 1} · ${digit} (${ '05689'.includes(digit) ? 'Group 1' : 'Group 2' })`
+    choices.forEach((button, i) => button.querySelector('strong')!.textContent = groups[i])
+  }
+
+  function compare() {
+    choices.forEach((button, i) => button.setAttribute('aria-pressed', String(i === model)))
+    const matches = [0, 1].map(i => list.filter(({ groups }) => groups[i] === groups[model]).length)
+    const name = choices[model].querySelector('span')!.textContent
+    root.querySelector('.matches')!.textContent =
+      `${name} matches Teacher A on ${matches[0]} of ${list.length} images and Teacher B on ${matches[1]} of ${list.length}.`
+  }
+
+  select.onchange = () => {
+    const current = list[position]
+    list = select.value === 'all' ? images : split
+    position = Math.max(0, list.indexOf(current))
+    show()
+    compare()
+  }
+  previous.addEventListener('click', () => { position = (position + list.length - 1) % list.length; show() })
+  next.addEventListener('click', () => { position = (position + 1) % list.length; show() })
+  choices.forEach((button, i) => button.addEventListener('click', () => { model = i; compare() }))
+  show()
+  compare()
+  root.hidden = false
+</script>
+
+<style>
+  .controls, .step, .groups, .sample, .choices button {
+    display:flex; align-items:center; justify-content:space-between; gap:.6rem;
+  }
+  .controls, .groups { flex-wrap:wrap; margin-block:1rem }
+  .step, .groups, .image, .matches { font-variant-numeric:tabular-nums; font-size:.9rem }
+  .step button { min-width:2.6rem; font-size:1.15rem }
+  .groups { border-block:1px solid var(--rule); padding-block:.7rem; row-gap:.2rem }
+  .sample { flex-wrap:wrap; gap:1.25rem; margin-block:1.25rem }
+  .image { flex:1 1 11rem; color:var(--muted); text-align:center }
+  .pixels { display:grid; grid-template-columns:repeat(8,1fr); width:min(100%,11rem); aspect-ratio:1;
+    background:var(--tint); margin:0 auto .5rem; border-radius:.4rem; overflow:hidden }
+  .pixels span { background:var(--ink) }
+  .choices { flex:1.3 1 15rem; display:grid; gap:.4rem }
+  .choices button { flex-wrap:wrap; row-gap:0 }
+  .matches { color:var(--ink); margin-block:.35rem 1rem; font-weight:550 }
+</style>

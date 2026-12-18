@@ -8,7 +8,8 @@ import { projects } from './portfolio';
   <div class="grid">
     {projects.map(({id,title,intro,detail,url,image}) => {
       const Tile = url ? 'a' : 'button';
-      const attrs = url
+      const internal = url?.startsWith('/');
+      const attrs = internal ? { href:url } : url
         ? { href:url, target:'_blank', rel:'noopener', 'aria-label':`${title} — ${url.startsWith('https://github.com/') ? 'View on GitHub' : 'Play online'} (opens in a new tab)` }
         : { 'aria-haspopup':'dialog' as const, 'aria-controls':`${id}-notes` };
       return <>
@@ -16,7 +17,7 @@ import { projects } from './portfolio';
         <span class="art" aria-hidden="true">
           {image ? <img src={image} alt="" width="960" height="600"/> : <Artwork id={id}/>}
         </span>
-        <span class="open"><Icon name={url ? 'external' : 'plus'} size={16}/></span>
+        <span class="open" aria-hidden="true">{internal ? '→' : <Icon name={url ? 'external' : 'plus'} size={16}/>}</span>
         <span class="caption"><strong>{title}</strong>{intro}</span>
       </Tile>
       {detail && <dialog id={`${id}-notes`} aria-labelledby={`${id}-title`} closedby="any">
@@ -63,13 +64,12 @@ import { projects } from './portfolio';
   }
   #holm { grid-column:span 7; --tile-ink:white; --tile-paper:#18392c }
   #ottonic {
-    grid-column:span 5;
     --tile-paper:#23496b;
     --tile-ink:#f4faff;
     background-image:linear-gradient(#fff1 1px,transparent 1px),linear-gradient(90deg,#fff1 1px,transparent 1px);
     background-size:24px 24px;
   }
-  #networks { --tile-paper:#f6dcca; --tile-ink:#532e20 }
+  #networks { grid-column:span 5; --tile-paper:#f6dcca; --tile-ink:#532e20 }
   #atlas { --tile-paper:#203c36; --tile-ink:#edf9df }
   #tabs { --tile-paper:#e6dff3; --tile-ink:#3b294a }
   #nix { --tile-paper:#d9e8ef; --tile-ink:#163952 }
@@ -78,7 +78,7 @@ import { projects } from './portfolio';
   #sheep { grid-column:span 6; --tile-paper:#bbd5bb; --tile-ink:#203c36 }
   #too-fast { grid-column:span 6; --tile-paper:#f6e5dc; --tile-ink:#392f31 }
   .art { display:grid; place-items:center; width:100%; height:190px; padding:22px 18px 0 }
-  #ottonic .art { height:216px }
+  #networks .art { height:216px }
   .art :global(svg) { width:100%; height:100%; min-height:0; overflow:visible }
   #holm .art { position:absolute; inset:0; z-index:-1; padding:0; height:100% }
   #holm .art::after { content:""; position:absolute; inset:0; background:linear-gradient(transparent 25%,#061d16ed 100%) }
@@ -86,7 +86,7 @@ import { projects } from './portfolio';
   #holm .art img { height:100%; object-fit:cover; min-height:0 }
   .caption { display:block; padding:20px 26px 26px; margin-top:auto; text-wrap:pretty }
   strong { display:block; font:500 2rem/1.08 'Newsreader Variable',Georgia,serif; letter-spacing:-.04em; margin-bottom:7px }
-  :is(#holm,#ottonic) strong { font-size:2.5rem }
+  :is(#holm,#networks) strong { font-size:clamp(2rem,3.3vw,2.5rem) }
   .open,form button {
     position:absolute;
     right:16px;
@@ -107,13 +107,13 @@ import { projects } from './portfolio';
   dialog img { margin-bottom:18px; border-radius:8px }
   form button { rotate:45deg; width:42px; height:42px }
   @media(min-width:761px) and (max-width:980px) {
-    .tile:not(#holm,#ottonic) { grid-column:span 6 }
+    .tile:not(#holm,#networks) { grid-column:span 6 }
   }
   @media(max-width:760px) {
     .grid { grid-template-columns:1fr; gap:20px }
-    .tile,#holm,#ottonic,#sheep,#too-fast { grid-column:1 }
+    .tile,#holm,#networks,#sheep,#too-fast { grid-column:1 }
     #holm { min-height:310px }
-    .art,#ottonic .art { height:180px }
+    .art,#networks .art { height:180px }
     .caption { padding:18px 22px 24px }
     h2 { font-size:2.1rem }
   }

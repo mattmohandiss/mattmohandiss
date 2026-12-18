@@ -1,0 +1,200 @@
+---
+const axes = ['x', 'y', 'z', 'w'];
+const inputs = [6, 3, 5, 4];
+const thresholds = [4, 7, 2, 7];
+---
+<div id="networks-demo" hidden>
+  <figure class="explorer circuit">
+    <figcaption>Move a number, then swap the neurons</figcaption>
+    <div class="sliders">
+      {axes.map((name,i) => <label>
+        <span>{name} = <output>{inputs[i]}</output></span>
+        <input type="range" min="0" max="9" value={inputs[i]} aria-label={`Input ${name}`} />
+      </label>)}
+    </div>
+    <svg class="network" viewBox="0 0 360 295" aria-hidden="true">
+      {axes.map((name,i) => {
+        const y = 41 + i * 71;
+        return <>
+          <text x="34" y={y} class="input-value">{name}</text>
+          {[-16,16].map(offset => <g class="unit">
+            <path/>
+            <g class="node">
+              <rect x="104" y={y+offset-13} width="107" height="26" rx="13"/>
+              <text x="157" y={y+offset} class="formula"/>
+              <text x="228" y={y+offset} class="weight"/>
+            </g>
+          </g>)}
+        </>;
+      })}
+      <circle cx="322" cy="147" r="32" />
+      <text x="322" y="147" class="score"/>
+    </svg>
+    <p class="note">Each neuron keeps positive values and turns negative ones into zero. Green adds its value, rust subtracts it. The output bias is −3.5.</p>
+    <div class="order">
+      <button type="button" aria-pressed="false">Swap adjacent pairs</button>
+      <strong id="decision" aria-live="polite"></strong>
+    </div>
+    <div class="weights">
+      <span>Hidden biases</span><code id="biases"></code>
+      <span>Output weights</span><code id="outgoing"></code>
+    </div>
+    <p class="note">Only these two lists change when you swap. Each pair shares its incoming weights, so moving a neuron and its outgoing connection keeps the score identical.</p>
+  </figure>
+
+  <figure class="explorer">
+    <figcaption>Can four neurons make the same decisions?</figcaption>
+    <p class="note">Change the rule. The eight-neuron network counts conditions met; the four-neuron version measures how far each condition is from being met. Both run here using the notebook’s formulas, not Qwen’s predictions.</p>
+    <div class="sliders">
+      {axes.map((name,i) => <label>
+        <span>{name} {i%2 ? '<' : '>'} <output>{thresholds[i]}</output></span>
+        <input type="range" min="1" max="8" value={thresholds[i]} aria-label={`Threshold for ${name}`}/>
+      </label>)}
+    </div>
+    <div class="slices">
+      <button type="button" aria-pressed="true">x and y</button>
+      <button type="button" aria-pressed="false">z and w</button>
+    </div>
+    <div class="maps">
+      {['8 neurons','4 neurons'].map(title => <div>
+        <strong>{title}</strong>
+        <svg viewBox="-16 -4 120 121" aria-hidden="true">
+          {Array.from({length:100},(_,i) => <rect x={i%10*10} y={90-Math.floor(i/10)*10} width="9" height="9" rx="1.5"/>)}
+          <text x="-9" y="5">9</text><text x="-9" y="95">0</text>
+          <text x="4" y="110">0</text><text x="95" y="110">9</text>
+          <text class="vertical" x="-9" y="50"/><text class="horizontal" x="50" y="110"/>
+        </svg>
+      </div>)}
+    </div>
+    <p class="note" id="slice-info"></p>
+    <strong id="agreement" aria-live="polite"></strong>
+    <button class="reset" type="button">Reset both demos</button>
+  </figure>
+</div>
+<script>
+  const demo = document.querySelector<HTMLElement>('#networks-demo')!;
+  const sliders = [...demo.querySelectorAll('input')];
+  const swap = demo.querySelector<HTMLButtonElement>('.order button')!;
+  const slices = demo.querySelectorAll<HTMLButtonElement>('.slices button');
+  const units = demo.querySelectorAll<SVGGElement>('.unit');
+  const names = ['x','y','z','w'];
+  let swapped = false;
+  let slice = 0;
+  const signed = (n: number) => n < 0 ? `−${-n}` : `+${n}`;
+  const relu = (n: number) => Math.max(0,n);
+
+  function render() {
+    const values = sliders.map(input => {
+      input.previousElementSibling!.querySelector('output')!.value = input.value;
+      return input.valueAsNumber;
+    });
+    const rule = values.slice(4);
+    const neurons = Array.from({length:8},(_,slot) => {
+      const axis = Math.floor(slot/2);
+      const sign = axis % 2 ? -1 : 1;
+      const second = (slot % 2 === 1) !== swapped;
+      return {axis, sign, bias:-sign*rule[axis]-Number(second), weight:second ? -1 : 1};
+    });
+    function original(point: number[]) {
+      return neurons.reduce((sum,n) => sum + n.weight * relu(n.sign*point[n.axis]+n.bias),-3.5);
+    }
+    function compressed(point: number[]) {
+      return rule.reduce((score,t,i) => score - relu(1 - (i%2 ? -1 : 1)*(point[i]-t)),.5);
+    }
+    demo.querySelectorAll('.input-value').forEach((el,i) => el.textContent = `${names[i]}=${values[i]}`);
+    neurons.forEach(({axis, sign, bias, weight},slot) => {
+      const unit = units[swapped ? slot^1 : slot];
+      const y = 41 + axis*71;
+      const row = y + (slot%2 ? 16 : -16);
+      unit.querySelector('path')!.setAttribute('d',`M61 ${y} L104 ${row} M211 ${row} L293 147`);
+      unit.querySelector('.node')!.setAttribute('transform',`translate(0 ${swapped ? 32*weight : 0})`);
+      const value = relu(sign*values[axis]+bias);
+      unit.classList.toggle('negative',weight < 0);
+      unit.querySelector('.formula')!.textContent = `${sign<0?'−':''}${names[axis]}${signed(bias)} → ${value}`;
+      unit.querySelector('.weight')!.textContent = signed(weight);
+    });
+    const score = original(values);
+    demo.querySelector('.score')!.textContent = signed(score);
+    demo.querySelector('#decision')!.textContent = `${score>0 ? 'True' : 'False'} · score ${signed(score)}`;
+    swap.setAttribute('aria-pressed',String(swapped));
+    demo.querySelector('#biases')!.textContent = neurons.map(n=>n.bias).join(', ');
+    demo.querySelector('#outgoing')!.textContent = neurons.map(n=>n.weight).join(', ');
+
+    slices.forEach((button,i) => button.setAttribute('aria-pressed',String(i*2===slice)));
+    const maps = demo.querySelectorAll('.maps svg');
+    let matches = 0;
+    const positives = [0,0];
+    maps.forEach(map => {
+      map.querySelector('.horizontal')!.textContent = names[slice];
+      map.querySelector('.vertical')!.textContent = names[slice+1];
+    });
+    for (let k=0;k<10000;k++) {
+      const point = [k%10,Math.floor(k/10)%10,Math.floor(k/100)%10,Math.floor(k/1000)];
+      const a = original(point)>0;
+      const b = compressed(point)>0;
+      if (a===b) matches++;
+      const fixed = 2-slice;
+      if (point[fixed]!==9 || point[fixed+1]!==0) continue;
+      const cell = point[slice]+10*point[slice+1];
+      [a,b].forEach((on,i)=>{
+        maps[i].children[cell].classList.toggle('on',on);
+        if (on) positives[i]++;
+      });
+    }
+    demo.querySelector('#slice-info')!.textContent =
+      `Green means true: ${positives[0]} and ${positives[1]} of 100 cells, respectively. Fixed at ${names[2-slice]} = 9 and ${names[3-slice]} = 0.`;
+    demo.querySelector('#agreement')!.textContent = `${matches.toLocaleString('en-US')} / 10,000 decisions match across all four inputs.`;
+  }
+  demo.addEventListener('input',render);
+  swap.onclick = () => { swapped = !swapped; render() };
+  slices.forEach((button,i) => button.onclick = () => { slice = i*2; render() });
+  demo.querySelector<HTMLButtonElement>('.reset')!.onclick = () => {
+    sliders.forEach(input => input.value = input.defaultValue);
+    swapped = false;
+    slice = 0;
+    render();
+  };
+  render();
+  demo.hidden = false;
+</script>
+<style>
+  .sliders { display:grid; grid-template-columns:repeat(4,1fr); gap:.85rem; margin-block:1rem }
+  label { min-width:0; font:600 1rem var(--mono) }
+  input { display:block; margin:0; width:100%; height:36px; accent-color:var(--accent); cursor:pointer }
+  svg { display:block; margin-inline:auto; width:100%; max-width:440px }
+  text { fill:currentColor; font:15px var(--mono); text-anchor:middle; dominant-baseline:central }
+  .network { color:var(--ink); margin-block:1rem }
+  .unit { color:var(--accent) }
+  .negative { color:var(--rust) }
+  path { fill:none; stroke:currentColor; opacity:.5 }
+  .negative path { stroke-dasharray:4 3 }
+  @media(prefers-reduced-motion:no-preference) {
+    .node { transition:transform .35s ease }
+    path { transition:d .35s ease }
+  }
+  rect,circle { fill:var(--paper); stroke:currentColor }
+  .weight { paint-order:stroke; stroke:var(--tint); stroke-width:5px; font-size:13px }
+  .order,.slices { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin:1rem 0 }
+  .order { justify-content:space-between }
+  .weights { display:grid; grid-template-columns:auto 1fr; gap:.5rem 1rem; font-size:.9rem; margin-bottom:.75rem }
+  code { font: .9rem/1.5 var(--mono); color:var(--ink) }
+  .maps { display:grid; grid-template-columns:1fr 1fr; gap:1rem; text-align:center }
+  .maps svg { margin-top:.5rem; max-width:265px }
+  .maps rect { stroke:none }
+  .maps .on { fill:var(--accent) }
+  .maps text { font-size:9px }
+  #agreement,.reset { display:block; margin-top:.85rem }
+  @media(min-width:875px) {
+    .circuit { display:grid; grid-template-columns:1.15fr 1fr; column-gap:1.5rem; align-items:center }
+    .circuit figcaption { grid-column:1/-1 }
+    .circuit .sliders { grid-template-columns:repeat(2,1fr); margin:0 }
+    .network { grid-column:1; grid-row:2/6; margin:0 }
+    .circuit .note:last-child { grid-column:1/-1; margin-top:1rem }
+    .weights { grid-template-columns:1fr; gap:.1rem; margin:0 }
+  }
+  @media(max-width:520px) {
+    .sliders { grid-template-columns:repeat(2,1fr) }
+    .weights { grid-template-columns:1fr; gap:.2rem }
+    .maps { gap:.4rem }
+  }
+</style>

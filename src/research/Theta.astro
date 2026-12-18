@@ -1,0 +1,123 @@
+---
+import { comparison } from './theta-data';
+
+const { results, denominator } = comparison();
+const models = [1, 2, 3];
+const labels = ['Source', 'Alternative', 'Neither'];
+---
+<figure class="explorer" data-theta>
+  <figcaption>Whose prediction did the copy match?</figcaption>
+  <div class="models" hidden>
+    <label>Source
+      <select>
+        <option value="0">All sources</option>
+        {models.map(id => <option value={id}>ResNet {id}</option>)}
+      </select>
+    </label>
+    <label>Alternative
+      <select disabled>
+        <option value="0">All others</option>
+        {models.map(id => <option value={id}>ResNet {id}</option>)}
+      </select>
+    </label>
+  </div>
+  <p class="note" data-denominator aria-live="polite">{denominator}</p>
+  <p class="note" data-hint hidden>Select a bar to see the source preference.</p>
+  <div class="rows" role="group" aria-label="Select a method to see its source preference">
+    {results.map(({ stage, shares }, i) => (
+      <button type="button" aria-pressed={i === 0} disabled>
+        <strong>{stage}</strong>
+        <span class="bar" aria-hidden="true">
+          {shares.map(value => <span style={`flex-grow:${value}`}></span>)}
+        </span>
+        <span class="key">
+          {labels.map((label, j) => (
+            <span>{label} <b>{shares[j].toFixed(2)}%</b></span>
+          ))}
+        </span>
+      </button>
+    ))}
+  </div>
+  <div class="summary" role="status" aria-atomic="true">
+    <strong>Source preference: +{results[0].preference} percentage points</strong>
+    <p class="note">{results[0].stage} · Source share minus alternative share.</p>
+  </div>
+</figure>
+
+<script>
+  import { comparison } from './theta-data';
+
+  for (const figure of document.querySelectorAll<HTMLElement>('[data-theta]')) {
+    const [source, alternative] = figure.querySelectorAll('select');
+    const buttons = figure.querySelectorAll('button');
+    let selected = 0;
+
+    function render() {
+      const { results, denominator } = comparison(+source.value, +alternative.value);
+      figure.querySelector('[data-denominator]')!.textContent = denominator;
+      buttons.forEach((button, i) => {
+        button.setAttribute('aria-pressed', String(i === selected));
+        const segments = button.querySelectorAll<HTMLElement>('.bar span');
+        button.querySelectorAll('b').forEach((value, j) => {
+          const share = results[i].shares[j];
+          segments[j].style.flexGrow = String(share);
+          value.textContent = `${share.toFixed(2)}%`;
+        });
+      });
+      const { stage, preference } = results[selected];
+      figure.querySelector('.summary strong')!.textContent = `Source preference: +${preference} percentage points`;
+      figure.querySelector('.summary p')!.textContent = `${stage} · Source share minus alternative share.`;
+    }
+
+    function updateOptions() {
+      alternative.disabled = source.value === '0';
+      for (const option of alternative.options) {
+        option.hidden = option.disabled = !alternative.disabled &&
+          (option.value === source.value || option.value === '0');
+      }
+      if (alternative.disabled) alternative.value = '0';
+      else if (!alternative.selectedOptions.length || alternative.selectedOptions[0].disabled) {
+        alternative.value = alternative.querySelector<HTMLOptionElement>('option:enabled')!.value;
+      }
+      render();
+    }
+
+    source.addEventListener('change', updateOptions);
+    alternative.addEventListener('change', render);
+    buttons.forEach((button, i) => {
+      button.disabled = false;
+      button.addEventListener('click', () => {
+        selected = i;
+        render();
+      });
+    });
+    updateOptions();
+    figure.querySelector<HTMLElement>('.models')!.hidden = false;
+    figure.querySelector<HTMLElement>('[data-hint]')!.hidden = false;
+  }
+</script>
+
+<style>
+  .models:not([hidden]) { display:grid; grid-template-columns:1fr 1fr; gap:.75rem }
+  label,select { min-width:0; width:100% }
+  .rows { display:grid; gap:.5rem; margin:1rem 0 }
+  .rows button { display:block; text-align:left; width:100%; padding:.65rem .75rem; background:var(--paper); color:var(--ink); border:1px solid var(--rule); border-radius:.6rem }
+  .rows button[aria-pressed=true],.rows button:hover { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent) }
+  .rows button:disabled { cursor:default }
+  .bar,.key { display:flex; justify-content:space-between; gap:2px }
+  .bar { height:1rem; border-radius:3px; overflow:hidden; margin:.4rem 0 }
+  .bar span,.key span::before { background:var(--accent) }
+  .bar span:nth-child(2),.key span:nth-child(2)::before { background:var(--rust) }
+  .bar span:last-child,.key span:last-child::before { background:var(--rule) }
+  .key { font-size:.85rem; font-weight:400; font-variant-numeric:tabular-nums }
+  .key span::before { content:''; display:inline-block; width:.55rem; height:.55rem; margin-right:.25rem; border-radius:2px }
+  .summary { color:var(--accent) }
+  @media(max-width:600px) {
+    .key b { display:block }
+    .rows button { padding:.55rem }
+  }
+  @media(max-width:370px) {
+    .models:not([hidden]) { grid-template-columns:1fr }
+    .key { font-size:.78rem }
+  }
+</style>

@@ -29,6 +29,7 @@ lint:
 # Smoke-test the generated site
 test: build
     test -s dist/index.html
+    test -s dist/research/index.html
     test -s dist/resume/index.html
     test -s dist/404.html
 
